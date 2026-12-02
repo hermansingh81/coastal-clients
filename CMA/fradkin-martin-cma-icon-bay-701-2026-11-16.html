@@ -410,11 +410,12 @@ table.comp-table th.sorted-desc::after{content:" \25BC";opacity:1}
 </div>
 
 <div class="section" id="proceeds"><div class="section-head"><h2>Sale Proceeds Calculator</h2></div>
-<div class="callout">Change any number below to see estimated cash to you at closing. Defaults use Coastal's standard 6% commission, 1.15% Miami-Dade deed stamps and surtax, and about $3,000 for title and miscellaneous costs. Enter your approximate mortgage payoff; a payoff letter from your lender will give the exact figure. Estimates only: they exclude HOA and tax prorations, any special assessment, and capital-gains tax.</div>
+<div class="callout">Change any number below to see estimated cash to you at closing. Defaults use Coastal's standard 6% commission, 1.15% Miami-Dade deed stamps and surtax, and about $3,000 for title and miscellaneous costs. Enter your approximate mortgage and HELOC payoffs; payoff letters from your lenders will give the exact figures. Estimates only: they exclude HOA and tax prorations, any special assessment, and capital-gains tax.</div>
 <div class="calc"><div class="calc-label">Inputs</div>
 <div class="calc-grid">
 <label>Sale price ($)<input id="pc-price" type="text" inputmode="numeric" value="850,000"></label>
-<label>Mortgage payoff ($)<input id="pc-payoff" type="text" inputmode="numeric" value="" placeholder="enter payoff"></label>
+<label>Mortgage payoff ($)<input id="pc-mort" type="text" inputmode="numeric" value="" placeholder="enter payoff"></label>
+<label>HELOC payoff ($)<input id="pc-heloc" type="text" inputmode="numeric" value="" placeholder="enter payoff"></label>
 <label>Commission (%)<input id="pc-comm" type="text" inputmode="decimal" value="6"></label>
 <label>Deed stamps + surtax (%)<input id="pc-stamps" type="text" inputmode="decimal" value="1.15"></label>
 <label>Title &amp; misc ($)<input id="pc-misc" type="text" inputmode="numeric" value="3,000"></label>
@@ -422,11 +423,11 @@ table.comp-table th.sorted-desc::after{content:" \25BC";opacity:1}
 <div class="stat-row" style="margin-top:14px;">
 <div class="stat"><div class="n" id="pc-costs">&ndash;</div><div class="l">Estimated selling costs</div></div>
 <div class="stat"><div class="n" id="pc-gross">&ndash;</div><div class="l">Net after selling costs, before mortgage</div></div>
-<div class="stat"><div class="n" id="pc-payout">&ndash;</div><div class="l">Mortgage payoff</div></div>
+<div class="stat"><div class="n" id="pc-payout">&ndash;</div><div class="l">Mortgage + HELOC payoff</div></div>
 <div class="stat"><div class="n" id="pc-net">&ndash;</div><div class="l">Estimated cash to seller at closing</div></div>
 </div>
 <div class="comp-subhead">Same inputs at other sale prices</div>
-<div class="scroll"><table class="comp-table" id="pc-table"><tr><th>Sale price</th><th>Selling costs</th><th>Net before mortgage</th><th>Cash after payoff</th></tr></table></div>
+<div class="scroll"><table class="comp-table" id="pc-table"><tr><th>Sale price</th><th>Selling costs</th><th>Net before mortgage</th><th>Cash after payoffs</th></tr></table></div>
 <p class="note-txt" id="pc-note"></p>
 </div>
 <script>(function(){
@@ -435,15 +436,15 @@ function num(id){var v=parseFloat((g(id).value||'').replace(/[^0-9.]/g,''));retu
 function m(x){var n=Math.round(Math.abs(x));var s='$'+n.toLocaleString('en-US');return x<0?'-'+s:s;}
 function calc(p){var c=num('pc-comm')/100,t=num('pc-stamps')/100,f=num('pc-misc');var costs=p*(c+t)+f;return {costs:costs,gross:p-costs};}
 function update(){
-var p=num('pc-price'),pay=num('pc-payoff');var r=calc(p);
+var p=num('pc-price'),pay=num('pc-mort')+num('pc-heloc');var r=calc(p);
 g('pc-costs').textContent=m(r.costs);g('pc-gross').textContent=m(r.gross);g('pc-payout').textContent=m(pay);g('pc-net').textContent=m(r.gross-pay);
 var tb=g('pc-table');while(tb.rows.length>1)tb.deleteRow(1);
 [950000,899000,875000,850000,825000].forEach(function(q){var x=calc(q),row=tb.insertRow(-1);
 if(q===p)row.className='subject-row';
 [m(q),m(x.costs),m(x.gross),m(x.gross-pay)].forEach(function(v){var c=row.insertCell(-1);c.className='num';c.textContent=v;});});
-g('pc-note').textContent='At '+m(p)+': '+m(r.gross)+' after selling costs, less a '+m(pay)+' payoff, leaves about '+m(r.gross-pay)+' before any taxes or prorations.';
+g('pc-note').textContent='At '+m(p)+': '+m(r.gross)+' after selling costs, less '+m(pay)+' in mortgage and HELOC payoffs, leaves about '+m(r.gross-pay)+' before any taxes or prorations.';
 }
-['pc-price','pc-payoff','pc-misc'].forEach(function(id){var e=g(id);e.addEventListener('input',update);e.addEventListener('blur',function(){var v=num(id);e.value=v?v.toLocaleString('en-US'):'';update();});});
+['pc-price','pc-mort','pc-heloc','pc-misc'].forEach(function(id){var e=g(id);e.addEventListener('input',update);e.addEventListener('blur',function(){var v=num(id);e.value=v?v.toLocaleString('en-US'):'';update();});});
 ['pc-comm','pc-stamps'].forEach(function(id){g(id).addEventListener('input',update);});
 update();
 })();</script>
